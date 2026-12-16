@@ -3,6 +3,7 @@ import { faqs, process, products, services } from "@/lib/site";
 import { categories, tools } from "@/lib/tools";
 import Icon from "@/components/Icon";
 import CtaBand from "@/components/CtaBand";
+import ProductCard from "@/components/ProductCard";
 
 function HeroVisual() {
   return (
@@ -96,20 +97,13 @@ export default function Home() {
       <section className="mt-24 bg-soft py-20">
         <div className="container-x">
           <p className="eyebrow">Products</p>
-          <h2 className="h2 mt-2">Products you can try today.</h2>
+          <h2 className="h2 mt-2">Products we’re building.</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {products.filter((p) => p.featured).map((p) => (
-              <div key={p.name} className="card flex flex-col">
-                <span className="w-fit rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{p.tag}</span>
-                <h3 className="mt-4 text-lg font-semibold">{p.name}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted">{p.description}</p>
-                <Link href="/projects" className="mt-5 text-sm font-semibold text-brand-600 hover:underline">{p.cta} →</Link>
-              </div>
-            ))}
+            {products.filter((p) => p.featured).map((p) => <ProductCard key={p.slug} p={p} />)}
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {products.filter((p) => !p.featured).map((p) => (
-              <Link key={p.name} href="/projects" className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold transition hover:border-brand-500">
+              <Link key={p.slug} href={`/projects/${p.slug}`} className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold transition hover:border-brand-500">
                 {p.name}<span className="text-brand-600">→</span>
               </Link>
             ))}

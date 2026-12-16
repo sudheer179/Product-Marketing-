@@ -1,12 +1,14 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { services } from "@/lib/site";
+import { products, services } from "@/lib/site";
 import { useSubmit } from "./useSubmit";
 
 export default function ContactForm() {
   const { status, error, submit } = useSubmit();
-  const requested = useSearchParams().get("service");
+  const params = useSearchParams();
+  const requested = params.get("service");
   const defaultService = services.some((s) => s.slug === requested) ? requested! : "";
+  const product = products.find((p) => p.slug === params.get("product"));
   if (status === "done")
     return <div className="card text-center"><p className="text-lg font-semibold">Thanks, we got your message.</p><p className="mt-2 text-sm text-muted">We reply within one working day.</p></div>;
   return (
@@ -30,7 +32,7 @@ export default function ContactForm() {
           {services.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-medium">Message<textarea name="message" rows={5} required className="field mt-1" /></label>
+      <label className="block text-sm font-medium">Message<textarea name="message" rows={5} required key={product?.slug} defaultValue={product ? `Please let me know when ${product.name} launches.` : ""} className="field mt-1" /></label>
       {error && <p className="text-sm text-rose-600">{error}</p>}
       <button disabled={status === "sending"} className="btn-primary w-full disabled:opacity-60">{status === "sending" ? "Sending…" : "Send message"}</button>
     </form>

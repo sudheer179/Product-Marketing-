@@ -21,4 +21,4 @@ npm run build   # production build
 
 ## Pages
 
-Home, About, Services (+4 detail pages), Projects, Free tools, Plan a project (4-step brief), Contact, Privacy, Terms, Disclaimer, sitemap.xml, robots.txt.
+Home, About, Services (+4 detail pages), Products (+6 detail pages), Guides (+3 articles), Free tools (13 tools), Plan a project (4-step brief), Contact, Privacy, Terms, Disclaimer, sitemap.xml, robots.txt.

@@ -3,7 +3,7 @@ export const site = {
   name: "Brightlane Digital",
   shortName: "Brightlane",
   tagline: "Websites, automation and free tools that help small businesses grow.",
-  url: "https://example.com", // TODO: real domain
+  url: "https://product-marketing-dusky.vercel.app", // change when a custom domain is added
   contactName: "Sudheer",
   email: "sudheerrao179@gmail.com",
   phone: "+1 (832) 685-8639",
@@ -16,7 +16,7 @@ export const nav = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
+  { label: "Guides", href: "/guides" },
 ];
 
 export type Service = {
@@ -72,16 +72,27 @@ export const services: Service[] = [
   },
 ];
 
-export type Product = { name: string; tag?: string; description: string; cta: string; featured?: boolean };
+export type Product = {
+  slug: string;
+  name: string;
+  tag?: string;
+  description: string;
+  cta: string;
+  featured?: boolean;
+  liveHref?: string; // set when the product is usable today
+  audience: string;
+  features: string[];
+};
 
 // Same product types as the reference site, under our own names.
+// Products without liveHref show as "In development" with a "Get notified" button.
 export const products: Product[] = [
-  { name: "FlowCanvas", tag: "Free", featured: true, description: "A free diagram and flowchart maker that runs in the browser. No login needed.", cta: "Start creating" },
-  { name: "SearchDesk", tag: "Free", featured: true, description: "A free SEO workspace to track pages, keywords and fixes in one place.", cta: "Open SearchDesk" },
-  { name: "SignQR", tag: "New", featured: true, description: "Print-ready QR signs for tables, counters and shop windows in a minute.", cta: "Make a QR sign" },
-  { name: "InterviewMate AI", description: "Practise job interviews with an AI interviewer and get instant feedback.", cta: "Try a mock interview" },
-  { name: "WhatsApp Bulk Sender", description: "Send approved template messages to customer lists, with opt-out handling.", cta: "See how it works" },
-  { name: "Biodata Maker", description: "Create a clean, printable wedding biodata from simple templates.", cta: "Make a biodata" },
+  { slug: "flowcanvas", name: "FlowCanvas", tag: "Free", featured: true, description: "A free diagram and flowchart maker that runs in the browser. No login needed.", cta: "Start creating", audience: "Students, product teams and anyone who needs a quick diagram.", features: ["Drag-and-drop shapes and connectors", "Flowchart, mind map and org chart templates", "Export to PNG, SVG and PDF", "Works offline, saves in your browser"] },
+  { slug: "searchdesk", name: "SearchDesk", tag: "Free", featured: true, description: "A free SEO workspace to track pages, keywords and fixes in one place.", cta: "Open SearchDesk", audience: "Small business owners and freelancers looking after their own SEO.", features: ["Page-by-page SEO checklist", "Keyword list with target pages", "Fix tracker with priorities", "Simple monthly progress report"] },
+  { slug: "signqr", name: "SignQR", tag: "New", featured: true, description: "Print-ready QR signs for tables, counters and shop windows in a minute.", cta: "Make a QR sign", liveHref: "/tools/qr-code-generator", audience: "Restaurants, shops, clinics and event organisers.", features: ["QR codes for menus, reviews, Wi-Fi and payments", "Brand colours", "High-resolution PNG download", "Printable sign layouts (coming next)"] },
+  { slug: "interviewmate-ai", name: "InterviewMate AI", description: "Practise job interviews with an AI interviewer and get instant feedback.", cta: "Try a mock interview", audience: "Job seekers and students preparing for interviews.", features: ["Role-specific question sets", "Spoken or typed answers", "Feedback on clarity, structure and examples", "Progress over several sessions"] },
+  { slug: "whatsapp-bulk-sender", name: "WhatsApp Bulk Sender", description: "Send approved template messages to customer lists, with opt-out handling.", cta: "See how it works", audience: "Businesses that message customers about orders, bookings and offers.", features: ["Uses the official WhatsApp Business Platform", "Approved message templates", "Contact lists from CSV", "Automatic opt-out handling and delivery reports"] },
+  { slug: "biodata-maker", name: "Biodata Maker", description: "Create a clean, printable wedding biodata from simple templates.", cta: "Make a biodata", audience: "Families preparing a marriage biodata.", features: ["Clean, traditional and modern templates", "Photo upload", "Download as PDF or image", "Nothing stored on our servers"] },
 ];
 
 export const toolCategories = ["PDF", "Image", "SQL", "Developer", "Security", "Text", "Calculators", "Data & CSV", "Web", "Study", "Business", "Daily life"];

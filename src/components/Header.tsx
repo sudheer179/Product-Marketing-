@@ -56,7 +56,7 @@ export default function Header() {
                   <p className="eyebrow">Products</p>
                   <ul className="mt-3 space-y-1 text-sm">
                     {products.map((p) => (
-                      <li key={p.name}><Link href="/projects" className="block rounded-lg px-2 py-1.5 hover:bg-brand-50 hover:text-brand-700">{p.name}</Link></li>
+                      <li key={p.slug}><Link href={`/projects/${p.slug}`} className="block rounded-lg px-2 py-1.5 hover:bg-brand-50 hover:text-brand-700">{p.name}</Link></li>
                     ))}
                   </ul>
                   <Link href="/projects" className="mt-3 block px-2 text-sm font-semibold text-brand-600">Explore all products →</Link>

@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import CtaBand from "@/components/CtaBand";
+import ProductCard from "@/components/ProductCard";
 import { products } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Projects", description: "Our products and selected client work." };
+export const metadata: Metadata = { title: "Products", description: "Free and low-cost products built by Brightlane Digital." };
 
 export default function Projects() {
   return (
     <>
-      <PageHeader eyebrow="Projects" title="Products we build and work we're proud of." intro="Our own products are free to try. Client case studies will be added here as they launch." />
+      <PageHeader eyebrow="Products" title="Products we build for real, everyday jobs." intro="Some are ready to use today and others are in development. Ask to be notified and you'll hear from us first when they launch." />
       <section className="container-x mt-10 grid gap-5 md:grid-cols-3">
-        {products.map((p) => (
-          <div key={p.name} className="card">
-            {p.tag && <span className="mb-4 inline-block rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">{p.tag}</span>}
-            <h2 className=" text-lg font-semibold">{p.name}</h2>
-            <p className="mt-2 text-sm text-muted">{p.description}</p>
-            <p className="mt-5 text-sm font-semibold text-brand-600">{p.cta}</p>
-          </div>
-        ))}
+        {products.map((p) => <ProductCard key={p.slug} p={p} as="h2" />)}
       </section>
       <CtaBand />
     </>

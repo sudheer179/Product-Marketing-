@@ -4,7 +4,7 @@ import Logo from "./Logo";
 
 export default function Footer() {
   const cols = [
-    { title: "Company", links: [["About us", "/about"], ["Projects", "/projects"], ["Plan a project", "/plan"], ["Contact", "/contact"]] },
+    { title: "Company", links: [["About us", "/about"], ["Products", "/projects"], ["Free tools", "/tools"], ["Guides", "/guides"], ["Plan a project", "/plan"], ["Contact", "/contact"]] },
     { title: "Services", links: services.map((s) => [s.title, `/services/${s.slug}`]) },
     { title: "Legal", links: [["Privacy", "/privacy"], ["Terms", "/terms"], ["Disclaimer", "/disclaimer"]] },
   ];

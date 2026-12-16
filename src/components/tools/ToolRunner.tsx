@@ -12,6 +12,10 @@ const registry: Record<string, React.ComponentType> = {
   "sql-formatter": dynamic(() => import("./SqlFormatter"), { loading }),
   "csv-to-json": dynamic(() => import("./CsvToJson"), { loading }),
   "emi-calculator": dynamic(() => import("./EmiCalculator"), { loading }),
+  "utm-link-builder": dynamic(() => import("./UtmBuilder"), { loading }),
+  "pomodoro-timer": dynamic(() => import("./Pomodoro"), { loading }),
+  "profit-margin-calculator": dynamic(() => import("./ProfitMargin"), { loading }),
+  "age-calculator": dynamic(() => import("./AgeCalculator"), { loading }),
 };
 
 export default function ToolRunner({ slug }: { slug: string }) {
