@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   };
   return (
     <html lang="en" className={`${inter.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col font-sans">
+      <body className="flex min-h-screen flex-col overflow-x-clip font-sans">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

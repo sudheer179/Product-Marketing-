@@ -45,7 +45,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="container-x grid items-center gap-14 pt-16 pb-10 sm:pt-24 lg:grid-cols-2">
+      <section className="container-x grid items-center gap-14 overflow-x-clip pt-16 pb-10 sm:pt-24 lg:grid-cols-2">
         <div className="fade-up">
           <p className="eyebrow">Digital studio for growing businesses</p>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
