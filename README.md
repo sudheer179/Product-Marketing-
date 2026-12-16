@@ -17,7 +17,7 @@ npm run build   # production build
 - `src/lib/site.ts`: business name, contact details, services, products, tool categories, FAQ
 - `src/app/globals.css`: brand colours (red #C8102E and white)
 - `src/components/LogoMark.tsx` and `src/app/icon.svg`: logo and favicon
-- `src/app/api/enquiry/route.ts`: form handler (logs enquiries for now; email sending is a TODO)
+- `src/app/api/enquiry/route.ts`: form handler, emails each enquiry via Resend (set `RESEND_API_KEY` in Vercel; see `.env.example`)
 
 ## Pages
 

@@ -17,6 +17,7 @@ export default function ContactForm() {
         submit({ type: "contact", ...Object.fromEntries(new FormData(e.currentTarget)) });
       }}
     >
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">Name<input name="name" required className="field mt-1" /></label>
         <label className="text-sm font-medium">Email<input name="email" type="email" required className="field mt-1" /></label>
