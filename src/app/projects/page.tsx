@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Products", description: "Free and lo
 export default function Projects() {
   return (
     <>
-      <PageHeader eyebrow="Products" title="Products we build for real, everyday jobs." intro="Some are ready to use today and others are in development. Ask to be notified and you'll hear from us first when they launch." />
+      <PageHeader eyebrow="Products" title="Products we build for real, everyday jobs." intro="Practical tools for diagrams, SEO, QR signs, interviews, WhatsApp messaging and more. Pick one to see what it does and get started." />
       <section className="container-x mt-10 grid gap-5 md:grid-cols-3">
         {products.map((p) => <ProductCard key={p.slug} p={p} as="h2" />)}
       </section>

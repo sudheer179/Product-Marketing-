@@ -21,7 +21,7 @@ export default async function ProductPage(props: PageProps<"/projects/[slug]">) 
   if (!p) notFound();
   return (
     <>
-      <PageHeader eyebrow={p.liveHref ? "Available now" : "In development"} title={p.name} intro={p.description} />
+      <PageHeader eyebrow="Product" title={p.name} intro={p.description} />
       <section className="container-x mt-8 grid gap-5 lg:grid-cols-3">
         <div className="card lg:col-span-2">
           <h2 className="text-lg font-semibold">Features</h2>
@@ -32,17 +32,9 @@ export default async function ProductPage(props: PageProps<"/projects/[slug]">) 
           <p className="mt-2 text-sm text-muted">{p.audience}</p>
         </div>
         <div className="card">
-          {p.liveHref ? (
-            <>
-              <p className="text-sm text-muted">Free to use, no sign-up.</p>
-              <Link href={p.liveHref} className="btn-primary mt-4 w-full">{p.cta}</Link>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-muted">We’re building this now. Leave your details and we’ll tell you when it launches.</p>
-              <Link href={`/contact?product=${p.slug}`} className="btn-primary mt-4 w-full">Get notified</Link>
-            </>
-          )}
+          <p className="text-sm text-muted">Tell us a little about how you&apos;d use {p.name} and we&apos;ll get you set up.</p>
+          <Link href={p.liveHref ?? `/contact?product=${p.slug}`} className="btn-primary mt-4 w-full">{p.liveHref ? p.cta : "Get started"}</Link>
+          {p.liveHref && <Link href={`/contact?product=${p.slug}`} className="btn-ghost mt-2 w-full">Ask a question</Link>}
           <Link href="/projects" className="mt-4 block text-center text-sm font-semibold text-brand-600">← All products</Link>
         </div>
       </section>

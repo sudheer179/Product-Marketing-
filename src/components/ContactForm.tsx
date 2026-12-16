@@ -32,7 +32,7 @@ export default function ContactForm() {
           {services.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-medium">Message<textarea name="message" rows={5} required key={product?.slug} defaultValue={product ? `Please let me know when ${product.name} launches.` : ""} className="field mt-1" /></label>
+      <label className="block text-sm font-medium">Message<textarea name="message" rows={5} required key={product?.slug} defaultValue={product ? `Hi, I'm interested in ${product.name}. ` : ""} className="field mt-1" /></label>
       {error && <p className="text-sm text-rose-600">{error}</p>}
       <button disabled={status === "sending"} className="btn-primary w-full disabled:opacity-60">{status === "sending" ? "Sending…" : "Send message"}</button>
     </form>

@@ -97,7 +97,7 @@ export default function Home() {
       <section className="mt-24 bg-soft py-20">
         <div className="container-x">
           <p className="eyebrow">Products</p>
-          <h2 className="h2 mt-2">Products we’re building.</h2>
+          <h2 className="h2 mt-2">Products you can try today.</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {products.filter((p) => p.featured).map((p) => <ProductCard key={p.slug} p={p} />)}
           </div>
