@@ -86,18 +86,6 @@ export const products: Product[] = [
 
 export const toolCategories = ["PDF", "Image", "SQL", "Developer", "Security", "Text", "Calculators", "Data & CSV", "Web", "Study", "Business", "Daily life"];
 
-export const featuredTools = [
-  { name: "JSON formatter", category: "Developer" },
-  { name: "Word counter", category: "Text" },
-  { name: "Password generator", category: "Security" },
-  { name: "QR code generator", category: "Image" },
-  { name: "Image compressor", category: "Image" },
-  { name: "Merge PDF", category: "PDF" },
-  { name: "SQL formatter", category: "SQL" },
-  { name: "CSV to JSON", category: "Data & CSV" },
-  { name: "EMI calculator", category: "Calculators" },
-];
-
 export const process = [
   { step: "01", title: "Define the first job", text: "We agree who the site is for and the one action that matters most, so nothing gets built without a reason." },
   { step: "02", title: "Agree the first release", text: "A short list of pages and features, a fixed price and a date. Extras go on a later list, not into this one." },

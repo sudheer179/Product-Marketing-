@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { nav, products, services, toolCategories } from "@/lib/site";
+import { nav, products, services } from "@/lib/site";
+import { categories } from "@/lib/tools";
 import Logo from "./Logo";
 
 export default function Header() {
@@ -45,8 +46,8 @@ export default function Header() {
                 <div>
                   <p className="eyebrow">Free tools</p>
                   <ul className="mt-3 grid grid-cols-2 gap-1 text-sm">
-                    {toolCategories.map((c) => (
-                      <li key={c}><Link href="/tools" className="block rounded-lg px-2 py-1.5 hover:bg-brand-50 hover:text-brand-700">{c}</Link></li>
+                    {categories.map((c) => (
+                      <li key={c.slug}><Link href={`/tools/category/${c.slug}`} className="block rounded-lg px-2 py-1.5 hover:bg-brand-50 hover:text-brand-700">{c.name}</Link></li>
                     ))}
                   </ul>
                   <Link href="/tools" className="mt-3 block px-2 text-sm font-semibold text-brand-600">View all free tools →</Link>

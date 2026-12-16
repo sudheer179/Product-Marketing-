@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { faqs, featuredTools, process, products, services, toolCategories } from "@/lib/site";
+import { faqs, process, products, services } from "@/lib/site";
+import { categories, tools } from "@/lib/tools";
 import Icon from "@/components/Icon";
 import CtaBand from "@/components/CtaBand";
 
@@ -124,17 +125,19 @@ export default function Home() {
             <h2 className="h2 mt-2">Find a tool for the task.</h2>
             <p className="mt-3 text-muted">Quick, private tools that run in your browser. No sign-up and no uploads.</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {toolCategories.map((c) => (
-                <span key={c} className="rounded-full border border-neutral-200 px-3 py-1 text-sm text-muted">{c}</span>
+              {categories.map((c) => (
+                <Link key={c.slug} href={`/tools/category/${c.slug}`} className="rounded-full border border-neutral-200 px-3 py-1 text-sm text-muted hover:border-brand-500 hover:text-brand-600">{c.name}</Link>
               ))}
             </div>
             <Link href="/tools" className="btn-primary mt-8">Browse the tool library</Link>
           </div>
           <ul className="grid content-start gap-3 sm:grid-cols-2">
-            {featuredTools.map((t) => (
-              <li key={t.name} className="rounded-xl bg-soft p-4">
-                <p className="text-xs text-muted">{t.category}</p>
-                <p className="font-semibold">{t.name}</p>
+            {tools.map((t) => (
+              <li key={t.slug}>
+                <Link href={`/tools/${t.slug}`} className="block rounded-xl bg-soft p-4 transition hover:bg-brand-50">
+                  <p className="text-xs text-muted">{t.category}</p>
+                  <p className="font-semibold">{t.name}</p>
+                </Link>
               </li>
             ))}
           </ul>
