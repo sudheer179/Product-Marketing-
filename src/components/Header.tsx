@@ -33,11 +33,11 @@ export default function Header() {
             <Link key={item.href} href={item.href} className={link(item.href)}>{item.label}</Link>
           ))}
           <div className="group relative">
-            <Link href="/projects" className={`${link("/products-menu")} inline-flex items-center gap-1 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:after:scale-x-100 group-focus-within:bg-brand-50 group-focus-within:text-brand-700`}>
+            <Link href="/projects" className={`${link("/products-menu")} inline-flex items-center gap-1 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:after:scale-x-100 group-has-[:focus-visible]:bg-brand-50 group-has-[:focus-visible]:text-brand-700`}>
               Products
               <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 transition group-hover:rotate-180" fill="currentColor" aria-hidden><path d="M5.5 7.5L10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
             </Link>
-            <div className="invisible absolute left-1/2 top-full w-[600px] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="invisible absolute left-1/2 top-full w-[600px] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-200 group-has-[:focus-visible]:visible group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               <div className="grid grid-cols-2 gap-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl">
                 <div>
                   <p className="kicker">Free tools</p>

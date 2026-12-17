@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Apply hover styles on every device with a pointer. Tailwind 4 wraps hover in
+   @media (hover: hover), which some Windows touchscreen laptops report as false. */
+@custom-variant hover (&:hover);
+
 @theme {
   --color-brand-50: #fff1f2;
   --color-brand-100: #ffe1e4;
