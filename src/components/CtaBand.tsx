@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-export default function CtaBand({ title = "Bring us the work you want to do better." }: { title?: string }) {
+export default function CtaBand({ title = "Have a project in mind?" }: { title?: string }) {
   return (
     <section className="container-x mt-24">
       <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 px-8 py-14 text-center text-white sm:px-14">

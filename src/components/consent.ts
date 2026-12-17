@@ -22,3 +22,9 @@ export function setConsent(value: "essential" | "all") {
   localStorage.setItem(CONSENT_KEY, value);
   window.dispatchEvent(new Event(EVENT));
 }
+
+/** Clears the saved choice so the cookie banner shows again. */
+export function resetConsent() {
+  localStorage.removeItem(CONSENT_KEY);
+  window.dispatchEvent(new Event(EVENT));
+}

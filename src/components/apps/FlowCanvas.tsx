@@ -49,6 +49,12 @@ export default function FlowCanvas() {
         saveXml(m.xml);
         post({ action: "status", modified: false }); // already saved locally, so no "leave page?" prompt
       }
+      else if (m.event === "template") {
+        // A template (or blank page) was picked in the "New diagram" dialog.
+        const xml = m.xml || BLANK;
+        post({ action: "load", xml, autosave: 1, title: currentRef.current.name });
+        saveXml(xml);
+      }
       else if (m.event === "export" && m.data && pendingExport.current) {
         const { name, format } = pendingExport.current;
         pendingExport.current = null;

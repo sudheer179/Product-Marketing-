@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" role="img" aria-label="Phone on a stand showing a customer chat"><defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7ede6"/><stop offset="1" stop-color="#e9d6ca"/></linearGradient><linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a877"/><stop offset="1" stop-color="#a8723f"/></linearGradient><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0182d" stop-opacity=".45"/><stop offset="1" stop-color="#e0182d" stop-opacity="0"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="600" height="380" fill="url(#wall)"/><g fill="#8a6a55" opacity=".13" filter="url(#blur)"><ellipse cx="420" cy="60" rx="60" ry="14" transform="rotate(-25 420 60)"/><ellipse cx="520" cy="110" rx="70" ry="14" transform="rotate(30 520 110)"/><ellipse cx="300" cy="40" rx="50" ry="12" transform="rotate(15 300 40)"/></g>
+<g fill="#3f6b4a"><ellipse cx="40" cy="170" rx="34" ry="12" transform="rotate(-50 40 170)"/><ellipse cx="62" cy="150" rx="30" ry="11" transform="rotate(-80 62 150)"/><ellipse cx="80" cy="180" rx="32" ry="11" transform="rotate(-20 80 180)"/></g><path d="M40 205 h56 l-8 50 h-40z" fill="#c8102e" opacity=".85"/>
+
+<polygon points="0,260 600,250 600,380 0,380" fill="url(#desk)"/>
+<path d="M235 300 h130 l-14 34 h-102z" fill="#1d1719"/>
+<rect x="245" y="40" width="110" height="250" rx="20" fill="#1d1719"/>
+<rect x="253" y="50" width="94" height="230" rx="14" fill="#fdf7f7"/>
+<rect x="253" y="50" width="94" height="36" rx="14" fill="#c8102e"/><circle cx="272" cy="70" r="9" fill="#ffe1e4"/><rect x="286" y="64" width="44" height="6" rx="3" fill="#fff"/><rect x="286" y="74" width="28" height="4" rx="2" fill="#ffc7cd"/>
+<rect x="262" y="98" width="58" height="22" rx="8" fill="#fff" stroke="#eadfe0"/><rect x="268" y="105" width="40" height="4" rx="2" fill="#d9cdce"/><rect x="268" y="112" width="28" height="4" rx="2" fill="#d9cdce"/>
+<rect x="280" y="128" width="58" height="22" rx="8" fill="#ffd8dc"/><rect x="287" y="135" width="42" height="4" rx="2" fill="#c8102e" opacity=".6"/><rect x="287" y="142" width="30" height="4" rx="2" fill="#c8102e" opacity=".6"/>
+<rect x="262" y="158" width="66" height="30" rx="8" fill="#fff" stroke="#eadfe0"/><rect x="268" y="165" width="50" height="4" rx="2" fill="#d9cdce"/><rect x="268" y="172" width="40" height="4" rx="2" fill="#d9cdce"/><rect x="268" y="179" width="30" height="4" rx="2" fill="#d9cdce"/>
+<rect x="276" y="196" width="62" height="22" rx="8" fill="#ffd8dc"/><rect x="283" y="203" width="44" height="4" rx="2" fill="#c8102e" opacity=".6"/><rect x="283" y="210" width="24" height="4" rx="2" fill="#c8102e" opacity=".6"/>
+<rect x="260" y="252" width="66" height="18" rx="9" fill="#fff" stroke="#eadfe0"/><circle cx="336" cy="261" r="9" fill="#c8102e"/>
+<rect x="255" y="290" width="90" height="12" fill="#1d1719"/>
+<rect x="450" y="210" width="54" height="60" rx="8" fill="#c8102e"/><path d="M504 225 q20 0 20 16 t-20 16" stroke="#c8102e" stroke-width="7" fill="none"/><ellipse cx="477" cy="211" rx="27" ry="5" fill="#7a0b1c"/>
+<g transform="rotate(8 120 320)"><rect x="60" y="300" width="140" height="44" rx="5" fill="#2b2a35"/></g>
+</svg>
