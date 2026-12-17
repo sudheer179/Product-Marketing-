@@ -2,282 +2,147 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uid, useStored } from "./useStored";
 
-type Shape = "process" | "decision" | "terminal" | "note";
-type Node = { id: string; shape: Shape; x: number; y: number; w: number; h: number; text: string };
-type Edge = { id: string; from: string; to: string; label: string };
-type Doc = { nodes: Node[]; edges: Edge[] };
-type Sel = { kind: "node" | "edge"; id: string } | null;
+/**
+ * FlowCanvas embeds the open-source draw.io editor (Apache-2.0) through its
+ * embed protocol (https://www.drawio.com/doc/faq/embed-mode). Diagrams are
+ * stored only in this browser's localStorage; nothing is sent to our servers.
+ */
+const ORIGIN = "https://embed.diagrams.net";
+const SRC = `${ORIGIN}/?embed=1&proto=json&spin=1&ui=kennedy&libraries=1&noSaveBtn=1&noExitBtn=1&saveAndExit=0&configure=1&lang=en`;
 
-const W = 1800, H = 1100, GRID = 10;
-const RED = "#C8102E";
-const snap = (n: number) => Math.round(n / GRID) * GRID;
+type Diagram = { id: string; name: string; xml: string; updated: number };
+type Store = { current: string; diagrams: Diagram[] };
 
-const SHAPES: Record<Shape, { label: string; w: number; h: number; fill: string; text: string }> = {
-  terminal: { label: "Start / End", w: 160, h: 60, fill: "#fff1f2", text: "Start" },
-  process: { label: "Step", w: 180, h: 70, fill: "#ffffff", text: "Step" },
-  decision: { label: "Decision", w: 180, h: 110, fill: "#fffbeb", text: "Yes or no?" },
-  note: { label: "Note", w: 170, h: 80, fill: "#fef9c3", text: "Note" },
-};
-
-function template(): Doc {
-  const n = (id: string, shape: Shape, x: number, y: number, text: string): Node => ({ id, shape, x, y, w: SHAPES[shape].w, h: SHAPES[shape].h, text });
-  return {
-    nodes: [
-      n("a", "terminal", 420, 60, "Visitor lands on site"),
-      n("b", "process", 410, 180, "Reads services page"),
-      n("c", "decision", 410, 310, "Ready to talk?"),
-      n("d", "process", 410, 490, "Sends WhatsApp\nor form enquiry"),
-      n("e", "process", 700, 330, "Reads a guide\nor uses a free tool"),
-      n("f", "terminal", 420, 620, "New customer"),
-    ],
-    edges: [
-      { id: "1", from: "a", to: "b", label: "" },
-      { id: "2", from: "b", to: "c", label: "" },
-      { id: "3", from: "c", to: "d", label: "Yes" },
-      { id: "4", from: "c", to: "e", label: "Not yet" },
-      { id: "5", from: "e", to: "b", label: "" },
-      { id: "6", from: "d", to: "f", label: "" },
-    ],
-  };
-}
-
-/** Point where the line from the node centre towards (tx,ty) leaves the shape outline. */
-function anchor(n: Node, tx: number, ty: number) {
-  const cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = tx - cx, dy = ty - cy, hw = n.w / 2, hh = n.h / 2;
-  if (!dx && !dy) return { x: cx, y: cy };
-  let t: number;
-  if (n.shape === "decision") t = 1 / (Math.abs(dx) / hw + Math.abs(dy) / hh);
-  else if (n.shape === "terminal") t = Math.min(1 / Math.sqrt((dx / hw) ** 2 + (dy / hh) ** 2), Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9)));
-  else t = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
-  return { x: cx + dx * t, y: cy + dy * t };
-}
-
-function ShapeOutline({ n, selected, pending }: { n: Node; selected: boolean; pending: boolean }) {
-  const stroke = selected || pending ? RED : "#3f3d45";
-  const sw = selected || pending ? 2.5 : 1.5;
-  const fill = SHAPES[n.shape].fill;
-  if (n.shape === "decision") return <polygon points={`${n.x + n.w / 2},${n.y} ${n.x + n.w},${n.y + n.h / 2} ${n.x + n.w / 2},${n.y + n.h} ${n.x},${n.y + n.h / 2}`} fill={fill} stroke={stroke} strokeWidth={sw} />;
-  const rx = n.shape === "terminal" ? n.h / 2 : n.shape === "note" ? 2 : 10;
-  return <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={rx} fill={fill} stroke={stroke} strokeWidth={sw} strokeDasharray={n.shape === "note" ? "5 4" : undefined} />;
-}
-
-function Label({ n }: { n: Node }) {
-  const lines = n.text.split("\n");
-  const cy = n.y + n.h / 2 - ((lines.length - 1) * 18) / 2;
-  return (
-    <text x={n.x + n.w / 2} textAnchor="middle" fontSize="14" fontFamily="Inter, Arial, sans-serif" fill="#1c1b1f" style={{ pointerEvents: "none", userSelect: "none" }}>
-      {lines.map((l, i) => <tspan key={i} x={n.x + n.w / 2} y={cy + i * 18} dominantBaseline="middle">{l}</tspan>)}
-    </text>
-  );
-}
+const BLANK = '<mxfile><diagram name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel></diagram></mxfile>';
+const newDiagram = (name = "Untitled diagram"): Diagram => ({ id: uid(), name, xml: "", updated: Date.now() });
+const initial = (): Store => { const d = newDiagram(); return { current: d.id, diagrams: [d] }; };
 
 export default function FlowCanvas() {
-  const [doc, setDoc] = useStored<Doc>("flowcanvas-v1", template);
-  const [sel, setSel] = useState<Sel>(null);
-  const [connectFrom, setConnectFrom] = useState<string | null>(null);
-  const [connectMode, setConnectMode] = useState(false);
-  const [editing, setEditing] = useState<{ kind: "node" | "edge"; id: string } | null>(null);
-  const history = useRef<Doc[]>([]);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ id: string; ox: number; oy: number; moved: boolean; before: Doc } | null>(null);
+  const [store, setStore] = useStored<Store>("flowcanvas-v2", initial);
+  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState("Loading editor…");
+  const [menu, setMenu] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pendingExport = useRef<{ name: string; format: string } | null>(null);
+  const current = store.diagrams.find((d) => d.id === store.current) ?? store.diagrams[0];
+  const currentRef = useRef(current);
+  useEffect(() => { currentRef.current = current; }, [current]);
 
-  const commit = useCallback((next: Doc | ((d: Doc) => Doc), before?: Doc) => {
-    setDoc((d) => {
-      history.current = [...history.current.slice(-49), before ?? d];
-      return typeof next === "function" ? next(d) : next;
-    });
-  }, [setDoc]);
+  const post = useCallback((msg: object) => frame.current?.contentWindow?.postMessage(JSON.stringify(msg), ORIGIN), []);
+  const load = useCallback((d: Diagram) => post({ action: "load", xml: d.xml || BLANK, autosave: 1, title: d.name }), [post]);
 
-  const undo = useCallback(() => {
-    const prev = history.current.pop();
-    if (prev) { setDoc(prev); setSel(null); }
-  }, [setDoc]);
-
-  const removeSelected = useCallback(() => {
-    if (!sel) return;
-    commit((d) => sel.kind === "node"
-      ? { nodes: d.nodes.filter((n) => n.id !== sel.id), edges: d.edges.filter((e) => e.from !== sel.id && e.to !== sel.id) }
-      : { ...d, edges: d.edges.filter((e) => e.id !== sel.id) });
-    setSel(null);
-  }, [sel, commit]);
+  const saveXml = useCallback((xml: string) => {
+    const id = currentRef.current.id;
+    setStore((s) => ({ ...s, diagrams: s.diagrams.map((d) => (d.id === id ? { ...d, xml, updated: Date.now() } : d)) }));
+    setStatus("Saved on this device");
+  }, [setStore]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (editing || (e.target as HTMLElement).closest("input,textarea")) return;
-      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeSelected(); }
-      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-      else if (e.key === "Escape") { setConnectFrom(null); setConnectMode(false); setSel(null); }
-      else if (e.key.toLowerCase() === "c" && !e.ctrlKey && !e.metaKey) setConnectMode((m) => !m);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [editing, removeSelected, undo]);
-
-  const pt = (e: React.PointerEvent | React.MouseEvent) => {
-    const svg = svgRef.current!;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-    return { x: p.x, y: p.y };
-  };
-
-  const addNode = (shape: Shape) => {
-    const s = SHAPES[shape];
-    const wrap = svgRef.current?.parentElement;
-    // Find the first free spot in the visible area so new shapes never land on top of others.
-    const left = wrap?.scrollLeft ?? 0, top = wrap?.scrollTop ?? 0;
-    const viewW = Math.min(wrap?.clientWidth ?? 1000, W), viewH = Math.min(wrap?.clientHeight ?? 700, H);
-    const free = (x: number, y: number) => doc.nodes.every((n) => x + s.w + 20 < n.x || x > n.x + n.w + 20 || y + s.h + 20 < n.y || y > n.y + n.h + 20);
-    let x = snap(left + 40), y = snap(top + 40);
-    search: for (let yy = top + 40; yy + s.h < top + viewH; yy += 40)
-      for (let xx = left + 40; xx + s.w < left + viewW; xx += 40)
-        if (free(xx, yy)) { x = snap(xx); y = snap(yy); break search; }
-    const node: Node = { id: uid(), shape, x, y, w: s.w, h: s.h, text: s.text };
-    commit((d) => ({ ...d, nodes: [...d.nodes, node] }));
-    setSel({ kind: "node", id: node.id });
-  };
-
-  const onNodeDown = (e: React.PointerEvent, n: Node) => {
-    e.stopPropagation();
-    if (connectMode || connectFrom) {
-      if (!connectFrom) { setConnectFrom(n.id); return; }
-      if (connectFrom !== n.id && !doc.edges.some((x) => x.from === connectFrom && x.to === n.id)) {
-        commit((d) => ({ ...d, edges: [...d.edges, { id: uid(), from: connectFrom, to: n.id, label: "" }] }));
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== ORIGIN || e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
+      let m: { event: string; xml?: string; data?: string; format?: string };
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (m.event === "configure") post({ action: "configure", config: { defaultFonts: ["Inter", "Helvetica", "Arial"], customPresetColors: ["C8102E", "A00C24", "FFF1F2", "1C1B1F", "5F5D66", "FFFFFF"] } });
+      else if (m.event === "init") { load(currentRef.current); setReady(true); setStatus("Saved on this device"); }
+      else if ((m.event === "autosave" || m.event === "save") && m.xml) saveXml(m.xml);
+      else if (m.event === "export" && m.data && pendingExport.current) {
+        const { name, format } = pendingExport.current;
+        pendingExport.current = null;
+        const a = Object.assign(document.createElement("a"), { href: m.data, download: `${name}.${format === "xmlpng" ? "png" : format}` });
+        a.click();
       }
-      setConnectFrom(null);
-      return;
-    }
-    setSel({ kind: "node", id: n.id });
-    const p = pt(e);
-    drag.current = { id: n.id, ox: p.x - n.x, oy: p.y - n.y, moved: false, before: doc };
-    (e.target as Element).setPointerCapture(e.pointerId);
-  };
-
-  const onMove = (e: React.PointerEvent) => {
-    const dr = drag.current;
-    if (!dr) return;
-    const p = pt(e);
-    const x = Math.max(0, Math.min(W - 40, snap(p.x - dr.ox))), y = Math.max(0, Math.min(H - 40, snap(p.y - dr.oy)));
-    dr.moved = true;
-    setDoc((d) => ({ ...d, nodes: d.nodes.map((n) => (n.id === dr.id ? { ...n, x, y } : n)) }));
-  };
-
-  const onUp = () => {
-    const dr = drag.current;
-    if (dr?.moved) history.current = [...history.current.slice(-49), dr.before];
-    drag.current = null;
-  };
-
-  const exportSvg = (): string => {
-    const svg = svgRef.current!.cloneNode(true) as SVGSVGElement;
-    svg.querySelectorAll("[data-ui]").forEach((el) => el.remove());
-    const xs = doc.nodes.flatMap((n) => [n.x, n.x + n.w]), ys = doc.nodes.flatMap((n) => [n.y, n.y + n.h]);
-    const minX = Math.min(...xs, 0) - 30, minY = Math.min(...ys, 0) - 30, maxX = Math.max(...xs, 200) + 30, maxY = Math.max(...ys, 200) + 30;
-    svg.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
-    svg.setAttribute("width", String(maxX - minX));
-    svg.setAttribute("height", String(maxY - minY));
-    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    Object.entries({ x: minX, y: minY, width: maxX - minX, height: maxY - minY, fill: "#fff" }).forEach(([k, v]) => bg.setAttribute(k, String(v)));
-    svg.insertBefore(bg, svg.querySelector("g"));
-    return new XMLSerializer().serializeToString(svg);
-  };
-  const save = (blob: Blob, name: string) => {
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
-  const downloadSvg = () => save(new Blob([exportSvg()], { type: "image/svg+xml" }), "flowcanvas.svg");
-  const downloadPng = () => {
-    const src = exportSvg();
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = img.width * 2; c.height = img.height * 2;
-      const ctx = c.getContext("2d")!;
-      ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
-      c.toBlob((b) => b && save(b, "flowcanvas.png"), "image/png");
     };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [post, load, saveXml]);
+
+  const switchTo = (id: string) => {
+    const d = store.diagrams.find((x) => x.id === id);
+    if (!d) return;
+    setStore({ ...store, current: id });
+    currentRef.current = d;
+    load(d);
+    setMenu(false);
+  };
+  const create = (template = false) => {
+    const d = newDiagram();
+    setStore((s) => ({ current: d.id, diagrams: [d, ...s.diagrams] }));
+    currentRef.current = d;
+    load(d);
+    if (template) setTimeout(() => post({ action: "template", callback: true }), 300);
+    setMenu(false);
+  };
+  const remove = (id: string) => {
+    if (!confirm("Delete this diagram from this device?")) return;
+    const rest = store.diagrams.filter((d) => d.id !== id);
+    const list = rest.length ? rest : [newDiagram()];
+    const next = id === store.current ? list[0] : list.find((d) => d.id === store.current)!;
+    setStore({ current: next.id, diagrams: list });
+    if (id === store.current) { currentRef.current = next; load(next); }
+  };
+  const rename = (name: string) => setStore((s) => ({ ...s, diagrams: s.diagrams.map((d) => (d.id === s.current ? { ...d, name } : d)) }));
+
+  const exportAs = (format: "png" | "svg" | "pdf" | "xmlpng") => {
+    pendingExport.current = { name: current.name.replace(/[^\w\- ]+/g, "").trim() || "diagram", format };
+    post({ action: "export", format, ...(format === "png" || format === "xmlpng" ? { scale: 2, background: "#ffffff" } : {}), spinKey: "export" });
+    setMenu(false);
+  };
+  const downloadDrawio = () => {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([current.xml || BLANK], { type: "application/xml" })), download: `${current.name || "diagram"}.drawio` });
+    a.click();
+    setMenu(false);
+  };
+  const openFile = async (f?: File) => {
+    if (!f) return;
+    const xml = await f.text();
+    if (!xml.includes("<mxfile") && !xml.includes("<mxGraphModel")) { alert("Please choose a .drawio or .xml diagram file."); return; }
+    const d = { ...newDiagram(f.name.replace(/\.(drawio|xml)$/i, "")), xml };
+    setStore((s) => ({ current: d.id, diagrams: [d, ...s.diagrams] }));
+    currentRef.current = d;
+    load(d);
   };
 
-  const byId = (id: string) => doc.nodes.find((n) => n.id === id);
-  const editingNode = editing?.kind === "node" ? byId(editing.id) : null;
-  const editingEdge = editing?.kind === "edge" ? doc.edges.find((e) => e.id === editing.id) : null;
-  const edgeMid = (e: Edge) => {
-    const a = byId(e.from), b = byId(e.to);
-    return a && b ? { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: (a.y + a.h / 2 + b.y + b.h / 2) / 2 } : { x: 0, y: 0 };
-  };
-
-  const btn = "rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium hover:border-brand-500 disabled:opacity-40";
+  const btn = "inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold hover:border-brand-500 disabled:opacity-40";
+  const item = "block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-brand-50";
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-white px-4 py-2">
-        <span className="mr-2 font-bold">Flow<span className="text-brand-600">Canvas</span></span>
-        {(Object.keys(SHAPES) as Shape[]).map((s) => <button key={s} className={btn} onClick={() => addNode(s)}>+ {SHAPES[s].label}</button>)}
-        <span className="mx-1 h-6 w-px bg-neutral-200" />
-        <button className={`${btn} ${connectMode ? "!border-brand-600 bg-brand-600 text-white" : ""}`} onClick={() => { setConnectMode(!connectMode); setConnectFrom(null); }} title="Shortcut: C">↗ Connect</button>
-        <button className={btn} disabled={!sel} onClick={removeSelected}>Delete</button>
-        <button className={btn} onClick={undo}>Undo</button>
-        <span className="mx-1 h-6 w-px bg-neutral-200" />
-        <button className={btn} onClick={downloadPng}>Export PNG</button>
-        <button className={btn} onClick={downloadSvg}>Export SVG</button>
-        <button className={btn} onClick={() => { commit({ nodes: [], edges: [] }); setSel(null); }}>Clear</button>
-        <button className={btn} onClick={() => { commit(template()); setSel(null); }}>Template</button>
-        <span className="ml-auto text-xs text-muted">
-          {connectMode || connectFrom ? (connectFrom ? "Now click the shape to connect to" : "Click the first shape") : "Drag to move · double-click to edit text · saved in your browser"}
-        </span>
+        <span className="mr-1 font-bold">Flow<span className="text-brand-600">Canvas</span></span>
+        <div className="flex flex-col">
+          <input value={current.name} onChange={(e) => rename(e.target.value)} aria-label="Diagram name" className="w-48 rounded px-1 text-sm font-semibold outline-none hover:bg-soft focus:bg-soft" />
+          <span className="px-1 text-[11px] text-muted">{status}</span>
+        </div>
+        <div className="relative">
+          <button className={btn} onClick={() => setMenu(!menu)} aria-expanded={menu}>My diagrams ({store.diagrams.length}) ▾</button>
+          {menu && (
+            <div className="absolute left-0 top-full z-20 mt-1 w-80 rounded-xl border border-neutral-200 bg-white p-2 shadow-xl">
+              <button className={item} onClick={() => create(false)}>＋ New blank diagram</button>
+              <button className={item} onClick={() => create(true)}>＋ New from template…</button>
+              <button className={item} onClick={() => { fileRef.current?.click(); setMenu(false); }}>Open .drawio / .xml file…</button>
+              <div className="my-2 border-t border-neutral-100" />
+              <div className="max-h-64 overflow-auto">
+                {store.diagrams.map((d) => (
+                  <div key={d.id} className={`flex items-center rounded-lg ${d.id === current.id ? "bg-brand-50" : ""}`}>
+                    <button className={`${item} flex-1 truncate`} onClick={() => switchTo(d.id)}>{d.name || "Untitled"}<span className="block text-[11px] text-muted">{new Date(d.updated).toLocaleString()}</span></button>
+                    <button onClick={() => remove(d.id)} className="px-3 text-xs text-muted hover:text-brand-700" aria-label={`Delete ${d.name}`}>✕</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <input ref={fileRef} type="file" accept=".drawio,.xml,application/xml" className="hidden" onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button className={btn} disabled={!ready} onClick={() => exportAs("png")}>PNG</button>
+          <button className={btn} disabled={!ready} onClick={() => exportAs("svg")}>SVG</button>
+          <button className={btn} disabled={!ready} onClick={() => exportAs("pdf")}>PDF</button>
+          <button className={`${btn} !border-brand-600 bg-brand-600 text-white hover:bg-brand-700`} disabled={!ready} onClick={downloadDrawio} title="Editable file you can open again later">Save file</button>
+        </div>
       </div>
-      <div className="relative flex-1 overflow-auto bg-soft">
-        <svg ref={svgRef} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerMove={onMove} onPointerUp={onUp} onPointerDown={() => { setSel(null); setConnectFrom(null); }} className={connectMode ? "cursor-crosshair" : ""}>
-          <defs>
-            <pattern id="fc-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2dede" /></pattern>
-            <marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3f3d45" /></marker>
-            <marker id="fc-arrow-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={RED} /></marker>
-          </defs>
-          <rect data-ui width={W} height={H} fill="url(#fc-grid)" />
-          <g>
-            {doc.edges.map((e) => {
-              const a = byId(e.from), b = byId(e.to);
-              if (!a || !b) return null;
-              const p1 = anchor(a, b.x + b.w / 2, b.y + b.h / 2), p2 = anchor(b, a.x + a.w / 2, a.y + a.h / 2);
-              const on = sel?.kind === "edge" && sel.id === e.id;
-              const m = edgeMid(e);
-              return (
-                <g key={e.id}>
-                  <line data-ui x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="transparent" strokeWidth={14} style={{ cursor: "pointer" }}
-                    onPointerDown={(ev) => { ev.stopPropagation(); setSel({ kind: "edge", id: e.id }); }}
-                    onDoubleClick={() => setEditing({ kind: "edge", id: e.id })} />
-                  <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={on ? RED : "#3f3d45"} strokeWidth={on ? 2.5 : 1.6} markerEnd={`url(#${on ? "fc-arrow-sel" : "fc-arrow"})`} style={{ pointerEvents: "none" }} />
-                  {e.label && (
-                    <g style={{ pointerEvents: "none" }}>
-                      <rect x={m.x - e.label.length * 4 - 8} y={m.y - 11} width={e.label.length * 8 + 16} height={22} rx={11} fill="#fff" stroke="#e5e5e5" />
-                      <text x={m.x} y={m.y} textAnchor="middle" dominantBaseline="middle" fontSize="12" fontFamily="Inter, Arial, sans-serif" fill="#5f5d66">{e.label}</text>
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-            {doc.nodes.map((n) => (
-              <g key={n.id} onPointerDown={(e) => onNodeDown(e, n)} onDoubleClick={() => setEditing({ kind: "node", id: n.id })} style={{ cursor: connectMode ? "crosshair" : "move" }}>
-                <ShapeOutline n={n} selected={sel?.kind === "node" && sel.id === n.id} pending={connectFrom === n.id} />
-                <Label n={n} />
-              </g>
-            ))}
-          </g>
-        </svg>
-        {editingNode && (
-          <textarea autoFocus defaultValue={editingNode.text} aria-label="Shape text"
-            className="absolute rounded-md border-2 border-brand-600 bg-white p-2 text-center text-sm outline-none"
-            style={{ left: editingNode.x, top: editingNode.y, width: Math.max(editingNode.w, 160), height: Math.max(editingNode.h, 60) }}
-            onBlur={(e) => { const text = e.target.value; commit((d) => ({ ...d, nodes: d.nodes.map((n) => (n.id === editingNode.id ? { ...n, text } : n)) })); setEditing(null); }}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } if (e.key === "Escape") setEditing(null); }} />
-        )}
-        {editingEdge && (() => { const m = edgeMid(editingEdge); return (
-          <input autoFocus defaultValue={editingEdge.label} placeholder="Arrow label" aria-label="Arrow label"
-            className="absolute w-36 rounded-full border-2 border-brand-600 bg-white px-3 py-1 text-center text-sm outline-none"
-            style={{ left: m.x - 72, top: m.y - 16 }}
-            onBlur={(e) => { const label = e.target.value; commit((d) => ({ ...d, edges: d.edges.map((x) => (x.id === editingEdge.id ? { ...x, label } : x)) })); setEditing(null); }}
-            onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setEditing(null); }} />
-        ); })()}
+      <div className="relative flex-1 bg-soft">
+        {!ready && <p className="absolute inset-0 grid place-items-center text-sm text-muted">Opening the diagram editor…</p>}
+        <iframe ref={frame} src={SRC} title="FlowCanvas diagram editor" className="h-full w-full border-0" allow="clipboard-read; clipboard-write" />
       </div>
     </div>
   );
