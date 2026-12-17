@@ -79,8 +79,8 @@ export default function Home() {
             We design websites, automate customer conversations and build free online tools that make everyday work simpler, help businesses win more customers and grow online faster.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/projects" className="btn-primary px-5 py-3.5 text-[15px] transition hover:-translate-y-0.5">Explore Our Products <ArrowUpRight /></Link>
-            <Link href="/tools" className="btn-ghost px-5 py-3.5 text-[15px] transition hover:-translate-y-0.5">Explore Free Tools <ArrowUpRight /></Link>
+            <Link href="/projects" className="btn-primary px-5 py-3.5 text-[15px] ">Explore Our Products <ArrowUpRight /></Link>
+            <Link href="/tools" className="btn-ghost px-5 py-3.5 text-[15px] ">Explore Free Tools <ArrowUpRight /></Link>
           </div>
         </div>
 
@@ -108,10 +108,10 @@ export default function Home() {
       <section className="container-x">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s, i) => (
-            <Link key={s.slug} href={`/services/${s.slug}`} data-reveal style={delay(i * 70)} className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-4 text-sm font-semibold text-brand-900 transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">
+            <Link key={s.slug} href={`/services/${s.slug}`} data-reveal style={delay(i * 70)} className="group flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-4 text-sm font-semibold text-brand-900 transition hover:-translate-y-1 hover:border-brand-200 hover:bg-brand-50 hover:shadow-[0_12px_28px_-16px_rgba(92,7,20,0.45)]">
               <Icon d={s.icon} className="h-[18px] w-[18px] text-brand-600" />
               <span className="flex-1">{s.title}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted transition group-hover:text-brand-600" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted group-hover:text-brand-600" />
             </Link>
           ))}
         </div>
@@ -137,7 +137,7 @@ export default function Home() {
                 <h3 className="text-[1.75rem] font-bold leading-[1.05]">{s.title}</h3>
                 <p className="mt-4 flex-1 text-[15px] leading-relaxed text-muted">{s.short}</p>
                 <Link href={`/contact?service=${s.slug}`} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-600">
-                  Discuss this service <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  Discuss this service <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </article>
@@ -158,7 +158,7 @@ export default function Home() {
 
           <div className="mt-12 space-y-5">
             {features.map((f) => (
-              <article key={f.name} data-reveal className="grid items-center gap-10 rounded-[28px] border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition hover:border-white/20 sm:p-10 lg:grid-cols-[1fr_1.3fr]">
+              <article key={f.name} data-reveal className="grid items-center gap-10 group/card rounded-[28px] border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition hover:border-white/25 hover:bg-white/[0.06] sm:p-10 lg:grid-cols-[1fr_1.3fr]">
                 <div>
                   <p className="kicker text-brand-200">{f.kicker}</p>
                   <h3 className="mt-3 text-4xl font-bold leading-[1.02] sm:text-5xl">{f.name}</h3>
@@ -171,7 +171,7 @@ export default function Home() {
                     {f.secondary && <Link href={f.secondary.href} className="btn-outline-light px-5 py-3.5 text-[15px]">{f.secondary.label} <ArrowUpRight /></Link>}
                   </div>
                 </div>
-                <Link href={f.secondary?.href ?? f.primary.href} className="group block overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl">
+                <Link href={f.secondary?.href ?? f.primary.href} className="group block overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)]">
                   <Image src={f.shot} alt={f.alt} width={1200} height={720} className="h-auto w-full transition duration-700 group-hover:scale-[1.03]" />
                 </Link>
               </article>
@@ -180,7 +180,7 @@ export default function Home() {
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {strip.map((s, i) => (
-              <Link key={s.name} href={s.href} data-reveal style={delay(i * 80)} className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:-translate-y-1 hover:border-white/25">
+              <Link key={s.name} href={s.href} data-reveal style={delay(i * 80)} className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:-translate-y-1.5 hover:border-white/30 hover:bg-white/[0.08] hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)]">
                 <div className="aspect-[16/10] overflow-hidden bg-white">
                   <Image src={s.shot} alt="" width={640} height={400} className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.05]" />
                 </div>
@@ -190,7 +190,7 @@ export default function Home() {
                     <span className="block font-display text-xl font-semibold leading-tight">{s.name}</span>
                     <span className="mt-1 block text-sm text-white/65">{s.sub}</span>
                   </span>
-                  <ArrowUpRight className="mt-1 h-3.5 w-3.5 text-white/70 transition group-hover:text-white" />
+                  <ArrowUpRight className="mt-1 h-3.5 w-3.5 text-white/70 group-hover:text-white" />
                 </div>
               </Link>
             ))}
@@ -225,10 +225,10 @@ export default function Home() {
         </div>
         <ol>
           {process.map((p, i) => (
-            <li key={p.step} data-reveal style={delay(i * 110)} className="flex gap-5 border-t border-neutral-300/80 py-6 last:border-b-0">
+            <li key={p.step} data-reveal style={delay(i * 110)} className="group flex gap-5 border-t border-neutral-300/80 py-6 last:border-b-0">
               <span className="pt-2 text-xs font-semibold text-muted">{p.step}</span>
               <div>
-                <h3 className="text-[1.75rem] font-bold leading-tight">{p.title}</h3>
+                <h3 className="text-[1.75rem] font-bold leading-tight transition group-hover:text-brand-700">{p.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted">{p.text}</p>
               </div>
             </li>
@@ -247,7 +247,7 @@ export default function Home() {
         <div data-reveal style={delay(120)} className="border-t border-neutral-300/80">
           {faqs.map((f) => (
             <details key={f.q} className="group border-b border-neutral-300/80">
-              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-semibold transition hover:text-brand-600 [&::-webkit-details-marker]:hidden">
                 <span className="text-[10px] transition group-open:rotate-90">▶</span>
                 {f.q}
               </summary>

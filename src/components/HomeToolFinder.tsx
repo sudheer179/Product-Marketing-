@@ -23,9 +23,9 @@ export default function HomeToolFinder() {
       <ul className="mt-4">
         {list.map((t) => (
           <li key={t.slug} className="border-b border-neutral-300/80">
-            <Link href={`/tools/${t.slug}`} className="group flex items-center justify-between py-3.5 font-semibold transition hover:text-brand-600">
+            <Link href={`/tools/${t.slug}`} className="group flex items-center justify-between py-3.5 font-semibold transition-[color,padding] hover:pl-2 hover:text-brand-600">
               {t.name}
-              <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight className="h-4 w-4" />
             </Link>
           </li>
         ))}

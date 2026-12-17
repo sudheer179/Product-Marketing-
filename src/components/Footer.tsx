@@ -34,7 +34,7 @@ export default function Footer() {
               <h3 className="font-sans text-base font-semibold tracking-normal">{c.title}</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-white/75">
                 {c.links.map(([label, href]) => (
-                  <li key={href}><Link href={href} className="transition hover:text-white">{label}</Link></li>
+                  <li key={href}><Link href={href} className="inline-block transition hover:translate-x-1 hover:text-white">{label}</Link></li>
                 ))}
               </ul>
             </div>
