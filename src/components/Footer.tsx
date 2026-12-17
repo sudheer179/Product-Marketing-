@@ -2,7 +2,7 @@ import Link from "next/link";
 import { products, site } from "@/lib/site";
 import CookieSettingsButton from "./CookieSettingsButton";
 import Icon, { ArrowUpRight, chatIcon, phoneIcon } from "./Icon";
-import LogoMark from "./LogoMark";
+import Logo from "./Logo";
 
 export default function Footer() {
   const live = products.filter((p) => p.liveHref);
@@ -24,9 +24,7 @@ export default function Footer() {
         </div>
         <div className="grid gap-10 border-t border-white/10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-lg font-extrabold tracking-tight text-ink" aria-label={`${site.name} home`}>
-              <LogoMark className="h-8 w-8" /> Bright<span className="-ml-2.5 text-brand-600">lane</span>
-            </Link>
+            <Logo className="w-fit rounded-xl bg-white px-3 py-2" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/75">Websites, technical SEO, WhatsApp Business and marketing for growing businesses, plus free tools anyone can use.</p>
           </div>
           {cols.map((c) => (
