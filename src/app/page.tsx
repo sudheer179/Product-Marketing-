@@ -86,9 +86,9 @@ export default function Home() {
 
         <div className="relative animate-[fade-up_1s_.2s_cubic-bezier(.2,.7,.2,1)_both]">
           <div aria-hidden className="absolute -inset-10 rounded-[48px] bg-[radial-gradient(closest-side,rgba(224,24,45,0.22),transparent)] blur-2xl" />
-          <div className="float-slow relative overflow-hidden rounded-[28px] border border-white shadow-[0_30px_80px_-30px_rgba(92,7,20,0.45)]">
-            <Image src="/images/hero.svg" alt="Laptop and phone showing a sales dashboard on a sunlit desk" width={800} height={720} priority className="h-auto w-full" />
-            <Link href="/plan" className="group absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-night-900/80 p-3 pr-3 text-white backdrop-blur-md transition hover:bg-night-900/90 sm:inset-x-4 sm:bottom-4">
+          <div className="group/hero float-slow relative overflow-hidden rounded-[28px] border border-white shadow-[0_30px_80px_-30px_rgba(92,7,20,0.45)]">
+            <Image src="/images/hero.svg" alt="Laptop and phone showing a sales dashboard on a sunlit desk" width={800} height={720} priority className="h-auto w-full transition duration-700 group-hover/hero:scale-[1.04]" />
+            <Link href="/plan" className="group absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-night-900/80 p-3 pr-3 text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-night-900/95 sm:inset-x-4 sm:bottom-4">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
                 <Icon d="M4 5h16v14H4zM4 9h16" className="h-5 w-5" />
               </span>
@@ -131,12 +131,12 @@ export default function Home() {
           {services.map((s, i) => (
             <article key={s.slug} data-reveal style={delay(i * 90)} className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-24px_rgba(92,7,20,0.35)]">
               <div className="aspect-[600/380] overflow-hidden">
-                <Image src={serviceArt[s.slug]} alt="" width={600} height={380} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]" />
+                <Image src={serviceArt[s.slug]} alt="" width={600} height={380} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.08]" />
               </div>
               <div className="flex flex-1 flex-col p-7">
                 <h3 className="text-[1.75rem] font-bold leading-[1.05]">{s.title}</h3>
                 <p className="mt-4 flex-1 text-[15px] leading-relaxed text-muted">{s.short}</p>
-                <Link href={`/contact?service=${s.slug}`} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-600">
+                <Link href={`/contact?service=${s.slug}`} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 underline-offset-4 decoration-2 hover:text-brand-600 hover:underline">
                   Discuss this service <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -158,7 +158,7 @@ export default function Home() {
 
           <div className="mt-12 space-y-5">
             {features.map((f) => (
-              <article key={f.name} data-reveal className="grid items-center gap-10 group/card rounded-[28px] border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition hover:border-white/25 hover:bg-white/[0.06] sm:p-10 lg:grid-cols-[1fr_1.3fr]">
+              <article key={f.name} data-reveal className="grid items-center gap-10 group/card rounded-[28px] border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/[0.07] sm:p-10 lg:grid-cols-[1fr_1.3fr]">
                 <div>
                   <p className="kicker text-brand-200">{f.kicker}</p>
                   <h3 className="mt-3 text-4xl font-bold leading-[1.02] sm:text-5xl">{f.name}</h3>
@@ -172,7 +172,7 @@ export default function Home() {
                   </div>
                 </div>
                 <Link href={f.secondary?.href ?? f.primary.href} className="group block overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)]">
-                  <Image src={f.shot} alt={f.alt} width={1200} height={720} className="h-auto w-full transition duration-700 group-hover:scale-[1.03]" />
+                  <Image src={f.shot} alt={f.alt} width={1200} height={720} className="h-auto w-full transition duration-700 group-hover:scale-[1.05]" />
                 </Link>
               </article>
             ))}
@@ -182,7 +182,7 @@ export default function Home() {
             {strip.map((s, i) => (
               <Link key={s.name} href={s.href} data-reveal style={delay(i * 80)} className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:-translate-y-1.5 hover:border-white/30 hover:bg-white/[0.08] hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)]">
                 <div className="aspect-[16/10] overflow-hidden bg-white">
-                  <Image src={s.shot} alt="" width={640} height={400} className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.05]" />
+                  <Image src={s.shot} alt="" width={640} height={400} className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.08]" />
                 </div>
                 <div className="flex items-start gap-3 p-4">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10"><Icon d={s.icon} className="h-[18px] w-[18px]" /></span>
@@ -247,7 +247,7 @@ export default function Home() {
         <div data-reveal style={delay(120)} className="border-t border-neutral-300/80">
           {faqs.map((f) => (
             <details key={f.q} className="group border-b border-neutral-300/80">
-              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-semibold transition hover:text-brand-600 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-semibold transition hover:pl-1 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
                 <span className="text-[10px] transition group-open:rotate-90">▶</span>
                 {f.q}
               </summary>

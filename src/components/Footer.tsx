@@ -34,7 +34,7 @@ export default function Footer() {
               <h3 className="font-sans text-base font-semibold tracking-normal">{c.title}</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-white/75">
                 {c.links.map(([label, href]) => (
-                  <li key={href}><Link href={href} className="inline-block transition hover:translate-x-1 hover:text-white">{label}</Link></li>
+                  <li key={href}><Link href={href} className="inline-block underline-offset-4 decoration-white/60 transition hover:translate-x-1 hover:text-white hover:underline">{label}</Link></li>
                 ))}
               </ul>
             </div>
@@ -42,8 +42,8 @@ export default function Footer() {
           <div>
             <h3 className="font-sans text-base font-semibold tracking-normal">Get in touch</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-              <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
-              <li><a href={`mailto:${site.email}`} className="break-all hover:text-white">{site.email}</a></li>
+              <li><Link href="/contact" className="hover:text-white underline-offset-4 hover:underline">Contact us</Link></li>
+              <li><a href={`mailto:${site.email}`} className="break-all hover:text-white underline-offset-4 hover:underline">{site.email}</a></li>
               <li>
                 <a href={site.phoneHref} className="inline-flex items-center gap-3 hover:text-white">
                   <span className="grid h-8 w-8 place-items-center rounded-full border border-white/20"><Icon d={phoneIcon} className="h-3.5 w-3.5" /></span>
@@ -59,10 +59,10 @@ export default function Footer() {
         <div className="mt-8 border-t border-white/10 py-6 text-center text-sm text-white/75">
           <p>© {site.copyrightYear} {site.name}. All rights reserved.</p>
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <Link href="/disclaimer" className="hover:text-white">Disclaimer</Link>
-            <CookieSettingsButton className="hover:text-white" />
+            <Link href="/privacy" className="hover:text-white underline-offset-4 hover:underline">Privacy</Link>
+            <Link href="/terms" className="hover:text-white underline-offset-4 hover:underline">Terms</Link>
+            <Link href="/disclaimer" className="hover:text-white underline-offset-4 hover:underline">Disclaimer</Link>
+            <CookieSettingsButton className="hover:text-white underline-offset-4 hover:underline" />
           </div>
         </div>
       </div>

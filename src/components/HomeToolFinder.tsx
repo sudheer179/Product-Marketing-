@@ -24,7 +24,7 @@ export default function HomeToolFinder() {
         {list.map((t) => (
           <li key={t.slug} className="border-b border-neutral-300/80">
             <Link href={`/tools/${t.slug}`} className="group flex items-center justify-between py-3.5 font-semibold transition-[color,padding] hover:pl-2 hover:text-brand-600">
-              {t.name}
+              <span className="underline-offset-4 decoration-2 decoration-brand-300 group-hover:underline">{t.name}</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </li>

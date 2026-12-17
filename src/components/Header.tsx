@@ -20,8 +20,8 @@ export default function Header() {
   }, []);
 
   const link = (href: string) =>
-    `relative rounded-xl px-3 py-2 text-sm font-semibold transition ${
-      active(href) ? "bg-brand-50 text-brand-700 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-brand-600" : "text-ink hover:bg-neutral-100"
+    `relative rounded-xl px-3 py-2 text-sm font-semibold transition after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:rounded-full after:bg-gradient-to-r after:from-brand-500 after:to-brand-700 after:transition-transform after:duration-300 ${
+      active(href) ? "bg-brand-50 text-brand-700 after:scale-x-100" : "text-ink after:scale-x-0 hover:bg-brand-50 hover:text-brand-700 hover:after:scale-x-100"
     }`;
 
   return (
@@ -33,7 +33,7 @@ export default function Header() {
             <Link key={item.href} href={item.href} className={link(item.href)}>{item.label}</Link>
           ))}
           <div className="group relative">
-            <Link href="/projects" className={`${link("/products-menu")} inline-flex items-center gap-1`}>
+            <Link href="/projects" className={`${link("/products-menu")} inline-flex items-center gap-1 group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:after:scale-x-100 group-focus-within:bg-brand-50 group-focus-within:text-brand-700`}>
               Products
               <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 transition group-hover:rotate-180" fill="currentColor" aria-hidden><path d="M5.5 7.5L10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
             </Link>
@@ -61,12 +61,12 @@ export default function Header() {
             </div>
           </div>
           <Link href="/contact" className={link("/contact")}>Contact</Link>
-          <Link href="/plan" className="ml-1 inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">
+          <Link href="/plan" className="ml-1 inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-700 transition hover:-translate-y-0.5 hover:bg-brand-100 hover:shadow-[0_10px_24px_-12px_rgba(200,16,46,0.45)]">
             Plan a project <ArrowUpRight />
           </Link>
         </nav>
         <div className="flex items-center gap-2">
-          <a href={site.phoneHref} aria-label={`Call ${site.phone}`} className="hidden h-11 w-11 place-items-center rounded-full border border-neutral-200 bg-white text-brand-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-500 sm:grid">
+          <a href={site.phoneHref} aria-label={`Call ${site.phone}`} className="hidden h-11 w-11 place-items-center rounded-full border border-neutral-200 bg-white text-brand-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow-[0_10px_24px_-12px_rgba(200,16,46,0.45)] sm:grid">
             <Icon d={phoneIcon} className="h-[18px] w-[18px]" />
           </a>
           <button className="grid h-11 w-11 place-items-center rounded-full border border-neutral-200 bg-white lg:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(!open)}>
