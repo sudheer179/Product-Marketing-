@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { site } from "@/lib/site";
 import Icon, { chatIcon, phoneIcon } from "./Icon";
@@ -8,12 +9,15 @@ import LogoMark from "./LogoMark";
 // Floating help button, bottom right. Opens a small panel of quick ways to reach us.
 export default function ChatLauncher() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const items = [
     { label: "Plan a project", text: "Answer a few questions, get a first-release plan", href: "/plan", internal: true },
     { label: "WhatsApp us", text: "Usually replies within a working day", href: site.whatsapp },
     { label: "Email", text: site.email, href: `mailto:${site.email}` },
     { label: "Call", text: site.phone, href: site.phoneHref },
   ];
+  // Keep the full-screen apps clear: the button would cover their own controls.
+  if (pathname.startsWith("/apps/")) return null;
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 print:hidden">
       {open && (
