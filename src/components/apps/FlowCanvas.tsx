@@ -45,7 +45,10 @@ export default function FlowCanvas() {
       try { m = JSON.parse(e.data); } catch { return; }
       if (m.event === "configure") post({ action: "configure", config: { defaultFonts: ["Inter", "Helvetica", "Arial"], customPresetColors: ["C8102E", "A00C24", "FFF1F2", "1C1B1F", "5F5D66", "FFFFFF"] } });
       else if (m.event === "init") { load(currentRef.current); setReady(true); setStatus("Saved on this device"); }
-      else if ((m.event === "autosave" || m.event === "save") && m.xml) saveXml(m.xml);
+      else if ((m.event === "autosave" || m.event === "save") && m.xml) {
+        saveXml(m.xml);
+        post({ action: "status", modified: false }); // already saved locally, so no "leave page?" prompt
+      }
       else if (m.event === "export" && m.data && pendingExport.current) {
         const { name, format } = pendingExport.current;
         pendingExport.current = null;
@@ -137,7 +140,7 @@ export default function FlowCanvas() {
           <button className={btn} disabled={!ready} onClick={() => exportAs("png")}>PNG</button>
           <button className={btn} disabled={!ready} onClick={() => exportAs("svg")}>SVG</button>
           <button className={btn} disabled={!ready} onClick={() => exportAs("pdf")}>PDF</button>
-          <button className={`${btn} !border-brand-600 bg-brand-600 text-white hover:bg-brand-700`} disabled={!ready} onClick={downloadDrawio} title="Editable file you can open again later">Save file</button>
+          <button className={`${btn} !border-brand-600 !bg-brand-600 !text-white hover:!bg-brand-700`} disabled={!ready} onClick={downloadDrawio} title="Editable file you can open again later">Save file</button>
         </div>
       </div>
       <div className="relative flex-1 bg-soft">
