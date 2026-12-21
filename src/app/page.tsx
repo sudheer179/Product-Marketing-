@@ -4,6 +4,7 @@ import Link from "next/link";
 import { faqs, process, services, site } from "@/lib/site";
 import Icon, { ArrowUpRight } from "@/components/Icon";
 import HomeToolFinder from "@/components/HomeToolFinder";
+import HolidayEffects from "@/components/HolidayEffects";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -64,6 +65,7 @@ export default function Home() {
 
   return (
     <>
+      <HolidayEffects />
       {/* Hero */}
       <section className="container-x grid items-center gap-14 overflow-x-clip pt-12 pb-16 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:overflow-visible">
         <div className="hero-in">
